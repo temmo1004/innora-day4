@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>INNORA｜Day 4・投影台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#141416;--paper:#F7F5F1;--ash:#8A8A90;--line:#DCD8D1;--hot:#FF6B2C}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+body{background:var(--paper);color:var(--ink);
+  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei","Hiragino Sans TC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{height:100%;display:flex;flex-direction:column;
+  padding:clamp(22px,4vh,52px) clamp(24px,5vw,88px) clamp(16px,3vh,36px)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
+.logo{height:clamp(14px,2.4vh,28px);width:auto;color:var(--ink)}
+.co{text-align:right;line-height:1.35}
+.co b{display:block;font-size:clamp(15px,2.5vh,30px);font-weight:700}
+.co span{font-size:clamp(11px,1.6vh,18px);color:var(--ash);
+  font-family:ui-monospace,"SF Mono",Menlo,monospace}
+/* 三題：全程掛著的主體 */
+.lead{font-size:clamp(13px,2.2vh,24px);color:var(--ash);font-weight:500;
+  margin-bottom:clamp(6px,1.2vh,14px)}
+.lead b{color:var(--ink);font-weight:700}
+.ban{margin-top:clamp(10px,2.4vh,28px);font-size:clamp(13px,2.3vh,26px);
+  color:var(--ash);font-weight:500}
+.ban b{color:var(--ink);font-weight:700}
+.qs{flex:0 1 auto;display:flex;flex-direction:column;justify-content:center;
+  gap:clamp(12px,3.4vh,42px);counter-reset:q}
+.qs li{list-style:none;counter-increment:q;display:grid;
+  grid-template-columns:auto 1fr;column-gap:clamp(14px,1.8vw,32px);
+  align-items:baseline;font-size:clamp(20px,5vh,60px);font-weight:700;
+  line-height:1.36;line-break:strict}
+.qs li::before{content:counter(q);color:var(--ash);font-weight:400;font-size:.6em;
+  font-variant-numeric:tabular-nums}
+/* 計時列 */
+.bar{display:flex;align-items:center;gap:clamp(10px,1.6vw,22px);flex-wrap:wrap;
+  border-top:1px solid var(--line);padding-top:clamp(10px,2vh,22px)}
+#clock{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-weight:700;
+  font-size:clamp(30px,8vh,92px);line-height:1;font-variant-numeric:tabular-nums;
+  letter-spacing:-.02em;min-width:3.6em}
+#clock.hot{color:var(--hot)}
+#clock.done{color:var(--hot);animation:bl .7s steps(1) infinite}
+@keyframes bl{50%{opacity:.25}}
+button{font-family:inherit;font-weight:500;cursor:pointer;
+  border:1px solid var(--line);background:var(--paper);color:var(--ink);
+  border-radius:9px;padding:clamp(6px,1.1vh,11px) clamp(11px,1.4vw,20px);
+  font-size:clamp(12px,1.8vh,18px)}
+button:hover{border-color:var(--ink)}
+button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.sp{flex:1}
+.hint{color:var(--ash);font-size:clamp(11px,1.5vh,16px)}
+
+/* ── 抽籤 ─────────────────────────────────────── */
+#draw{position:fixed;inset:0;background:var(--paper);z-index:50;display:none;
+  flex-direction:column;padding:clamp(20px,3.6vh,46px) clamp(24px,5vw,88px) clamp(16px,3vh,34px)}
+#draw.show{display:flex}
+.dtop{display:flex;justify-content:space-between;align-items:center;gap:16px}
+#draw h2{font-size:clamp(13px,2.1vh,23px);letter-spacing:.24em;color:var(--ash);font-weight:500}
+#now{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;
+  font-size:clamp(40px,17vh,210px);font-weight:700;line-height:1.1;letter-spacing:-.02em}
+#now.roll{color:var(--ash)}
+#now.hit{animation:pop .45s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{0%{transform:scale(.82);opacity:.4}100%{transform:none;opacity:1}}
+/* 已抽出的順序——投影幕上一直看得到接下來輪到誰 */
+#order{display:flex;flex-wrap:wrap;gap:clamp(6px,1vw,14px);
+  justify-content:center;margin-bottom:clamp(10px,2vh,22px);min-height:1px}
+#order span{font-size:clamp(12px,1.9vh,21px);border:1px solid var(--line);
+  border-radius:999px;padding:clamp(3px,.6vh,7px) clamp(9px,1.1vw,17px);color:var(--ash)}
+#order span.cur{border-color:var(--ink);color:var(--ink);font-weight:700}
+#order span b{color:var(--ash);font-weight:400;margin-right:.45em;
+  font-variant-numeric:tabular-nums}
+#order span.cur b{color:var(--ink)}
+#left{color:var(--ash);font-size:clamp(12px,1.7vh,18px);font-variant-numeric:tabular-nums}
+#names{display:none;width:100%;height:clamp(90px,20vh,210px);margin-top:12px;
+  border:1px solid var(--line);border-radius:10px;padding:12px 14px;
+  font-family:inherit;font-size:clamp(13px,2vh,20px);background:#FCFBF9;
+  color:var(--ink);resize:none;line-height:1.7}
+#names.show{display:block}
+/* 第 30 分鐘的提醒橫幅 */
+#nudge{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:var(--paper);
+  padding:clamp(12px,2.4vh,26px) clamp(24px,5vw,88px);
+  font-size:clamp(15px,2.8vh,34px);font-weight:700;line-height:1.4;
+  transform:translateY(101%);transition:transform .4s ease;z-index:40}
+#nudge.show{transform:none}
+/* 抽籤 */
+#draw{position:fixed;inset:0;background:var(--paper);z-index:50;display:none;
+  flex-direction:column;padding:clamp(22px,4vh,52px) clamp(24px,5vw,88px)}
+#draw.show{display:flex}
+#draw h2{font-size:clamp(14px,2.2vh,24px);letter-spacing:.24em;color:var(--ash);font-weight:500}
+#now{flex:1;display:flex;align-items:center;justify-content:center;
+  font-size:clamp(38px,15vh,180px);font-weight:700;text-align:center;line-height:1.15}
+#names{width:100%;min-height:clamp(60px,14vh,150px);border:1px solid var(--line);
+  border-radius:10px;padding:12px 14px;font-family:inherit;font-size:clamp(13px,2vh,20px);
+  background:#FCFBF9;color:var(--ink);resize:none;line-height:1.7}
+#left{color:var(--ash);font-size:clamp(12px,1.7vh,18px);
+  font-family:ui-monospace,Menlo,monospace}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <svg class="logo" viewBox="83.91 75.39 801.34 129.45"><use href="#wm"/></svg>
+    <div class="co"><b>互評・回饋</b><span>DAY 4</span></div>
+  </div>
+  <div class="lead">給回饋時，只能講這三句的其中<b>兩句</b>：</div>
+  <ol class="qs">
+    <li>「我沒看懂的是＿＿」</li>
+    <li>「如果我是使用者，我會問＿＿」</li>
+    <li>「你如果只能再改一件事，我建議改＿＿」</li>
+  </ol>
+  <div class="ban">禁止「做得很好」「很棒」——<b>不准講空話。</b></div>
+  <div class="bar">
+    <div id="clock">05:00</div>
+    <button id="go">開始</button>
+    <button data-set="300" class="on">互評 5 分</button>
+    <button data-set="1800">組內 30 分</button>
+    <button data-set="5400">修改 90 分</button>
+    <button data-set="7200">下午 120 分</button>
+    <button id="rst">歸零</button>
+    <div class="sp"></div>
+    <button id="dr">抽籤</button>
+    <span class="hint">空白鍵＝開始／暫停　R＝歸零　F＝全螢幕</span>
+  </div>
+</div>
+
+<div id="nudge">剩 30 分鐘。<u>先確保它打得開</u>，再想要不要加東西。</div>
+
+<div id="draw">
+  <div class="dtop">
+    <h2>報告順序抽籤</h2>
+    <button id="close">← 回到三題</button>
+  </div>
+  <div id="now">按空白鍵開始抽</div>
+  <div id="order"></div>
+  <div class="bar">
+    <button id="next">抽下一位</button>
+    <button id="undo">收回上一位</button>
+    <button id="reset">全部重來</button>
+    <span id="left"></span>
+    <div class="sp"></div>
+    <button id="edit">改名單</button>
+  </div>
+  <textarea id="names" placeholder="一行一個名字"></textarea>
+</div>
+</div>
+
+<svg<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="wm"><path d="M 83.914062 75.890625 L 108.140625 75.890625 L 108.140625 203.339844 L 83.914062 203.339844 Z M 83.914062 75.890625 "/><path d="M 270.449219 75.890625 L 270.449219 203.339844 L 250.507812 203.339844 L 178.578125 115.011719 L 178.578125 203.339844 L 154.539062 203.339844 L 154.539062 75.890625 L 174.476562 75.890625 L 246.410156 161.226562 L 246.410156 75.890625 Z M 270.449219 75.890625 "/><path d="M 432.570312 75.890625 L 432.570312 203.339844 L 412.632812 203.339844 L 340.699219 115.011719 L 340.699219 203.339844 L 316.660156 203.339844 L 316.660156 75.890625 L 336.601562 75.890625 L 408.53125 161.226562 L 408.53125 75.890625 Z M 432.570312 75.890625 "/><path d="M 687.535156 94.226562 L 661.847656 94.226562 L 661.847656 135.957031 L 687.535156 135.957031 C 706.796875 135.957031 711.773438 130.3125 711.773438 114 C 711.773438 97.6875 706.796875 94.226562 687.535156 94.226562 M 717.273438 203.597656 L 687.117188 159.601562 C 685.597656 159.789062 684.078125 159.789062 682.554688 159.789062 L 661.847656 159.789062 L 661.847656 203.597656 L 639.882812 203.597656 L 639.882812 76.828125 L 688.550781 76.828125 C 719.640625 76.828125 733.910156 85.265625 733.910156 114 C 733.910156 133.648438 723.785156 148.109375 707.734375 154.96875 L 740.929688 203.597656 Z M 717.273438 203.597656 "/><path d="M 843.175781 154.660156 L 820.871094 97.933594 L 798.738281 154.660156 Z M 850.441406 173.566406 L 791.300781 173.566406 L 779.640625 203.597656 L 757 203.597656 L 810.226562 75.832031 L 831.855469 75.832031 L 885.253906 203.597656 L 862.273438 203.597656 Z M 850.441406 173.566406 "/><path d="M 494.195312 138.117188 C 494.195312 115.628906 508.128906 102.445312 528.269531 97.628906 L 528.269531 75.871094 C 493.949219 80.832031 469.78125 103.394531 469.78125 138.117188 C 469.78125 172.84375 493.949219 199.402344 528.269531 204.359375 L 528.269531 182.601562 C 508.128906 177.785156 494.195312 160.605469 494.195312 138.117188 "/><path d="M 610.292969 138.117188 C 610.292969 101.882812 584.234375 78.769531 547.804688 75.390625 L 547.804688 96.859375 C 570.074219 100.25 585.878906 114.171875 585.878906 138.117188 C 585.878906 162.0625 570.074219 179.984375 547.804688 183.371094 L 547.804688 204.84375 C 584.234375 201.460938 610.292969 174.351562 610.292969 138.117188 "/></g></defs></svg>
+<script>
+// ── 計時器 ───────────────────────────────────────────
+let total=300, left=300, running=false, tick=null, nudged=false;
+const $=s=>document.querySelector(s), clock=$('#clock');
+const fmt=s=>{s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+function beep(n){                       // 用 Web Audio 產生，不外連音檔，離線也會響
+  try{const c=new (window.AudioContext||window.webkitAudioContext)();
+    for(let i=0;i<n;i++){const o=c.createOscillator(),g=c.createGain();
+      o.connect(g);g.connect(c.destination);o.frequency.value=880;
+      const t=c.currentTime+i*0.42;
+      g.gain.setValueAtTime(0.001,t);g.gain.exponentialRampToValueAtTime(0.35,t+0.02);
+      g.gain.exponentialRampToValueAtTime(0.001,t+0.34);o.start(t);o.stop(t+0.36);}
+  }catch(e){}
+}
+function paint(){
+  clock.textContent=fmt(left);
+  clock.className = left<=0 ? 'done' : (left<=60?'hot':'');
+  // 70 分鐘那段跑到剩 40 分鐘時，把提醒推出來（設計文件指定的那句）
+  if(total===5400 && !nudged && left<=1800 && left>0){
+    nudged=true; $('#nudge').classList.add('show'); beep(1);
+    setTimeout(()=>$('#nudge').classList.remove('show'),12000);
+  }
+}
+function start(){
+  if(running){stop();return}
+  running=true; $('#go').textContent='暫停'; $('#go').classList.add('on');
+  let end=Date.now()+left*1000;
+  tick=setInterval(()=>{
+    left=(end-Date.now())/1000;
+    if(left<=0){left=0;stop();beep(3)}
+    paint();
+  },200);
+}
+function stop(){running=false;clearInterval(tick);$('#go').textContent='開始';$('#go').classList.remove('on')}
+$('#go').onclick=start;
+$('#rst').onclick=()=>{stop();left=total;nudged=false;paint()};
+document.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('[data-set]').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); stop(); total=left=+b.dataset.set; nudged=false; paint();
+});
+addEventListener('keydown',e=>{
+  if(e.target.tagName==='TEXTAREA')return;
+  if(e.key===' '){e.preventDefault();
+    if($('#draw').classList.contains('show')){draw()}else{start()} }
+  else if(e.key==='Escape'&&$('#draw').classList.contains('show')){$('#close').click()}
+  else if(e.key==='r'||e.key==='R'){ $($('#draw').classList.contains('show')?'#reset':'#rst').click() }
+  else if(e.key==='f'||e.key==='F'){
+    document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}
+});
+paint();
+
+// ── 抽籤 ─────────────────────────────────────────────
+// 名單預載 0824 梯八位；改過會存在瀏覽器裡，下次開直接帶回來。
+const KEY='day3-names', DEFAULT_NAMES=
+ ['王虹勻','翁靖瑜','蔡芷嫻','陳渝茵','阮女月寧','馮珮晴','陳之恩','黃汶琪'];
+let pool=[], drawn=[], rolling=false;
+try{ $('#names').value = localStorage.getItem(KEY) || DEFAULT_NAMES.join('\n'); }
+catch(e){ $('#names').value = DEFAULT_NAMES.join('\n'); }
+
+function roster(){
+  return $('#names').value.split('\n').map(x=>x.trim()).filter(Boolean);
+}
+function paintOrder(){
+  $('#order').innerHTML = drawn.map((n,i)=>
+    `<span class="${i===drawn.length-1?'cur':''}"><b>${i+1}</b>${n}</span>`).join('');
+  $('#left').textContent = pool.length ? `還沒抽：${pool.length} 人`
+                                       : (drawn.length ? '抽完了' : '名單是空的');
+}
+function refill(){
+  const all=roster();
+  try{ localStorage.setItem(KEY,$('#names').value) }catch(e){}
+  pool=all.slice(); drawn=[];
+  $('#now').textContent = all.length ? '按空白鍵開始抽' : '名單是空的';
+  $('#now').className=''; paintOrder();
+}
+function draw(){
+  if(rolling || !pool.length) return;
+  rolling=true; $('#now').className='roll';
+  // 先滾一段再停——投影幕上要有「正在抽」的感覺，不是瞬間跳字
+  let t=0;
+  const spin=setInterval(()=>{
+    $('#now').textContent = pool[Math.floor(Math.random()*pool.length)];
+    if(++t>13){
+      clearInterval(spin);
+      const i=Math.floor(Math.random()*pool.length);
+      const name=pool.splice(i,1)[0];
+      drawn.push(name);
+      $('#now').textContent=name; $('#now').className='hit';
+      paintOrder(); beep(1); rolling=false;
+    }
+  },60);
+}
+$('#next').onclick=draw;
+$('#undo').onclick=()=>{
+  if(rolling||!drawn.length)return;
+  pool.push(drawn.pop());
+  $('#now').textContent = drawn.length?drawn[drawn.length-1]:'按空白鍵開始抽';
+  $('#now').className=''; paintOrder();
+};
+$('#reset').onclick=refill;
+$('#edit').onclick=()=>{
+  const t=$('#names'); t.classList.toggle('show');
+  if(!t.classList.contains('show')) refill(); else t.focus();
+};
+$('#names').onchange=refill;
+$('#dr').onclick=()=>{ $('#draw').classList.add('show'); refill(); };
+$('#close').onclick=()=>$('#draw').classList.remove('show');
+refill();
+</script>
+</body>
+</html>
